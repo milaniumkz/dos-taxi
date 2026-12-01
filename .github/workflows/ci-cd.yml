@@ -53,6 +53,7 @@ jobs:
       run: node --test deploy/vps/scripts/seed-jetekshi-rides.test.cjs deploy/vps/scripts/passenger-offer-preview.test.cjs deploy/vps/scripts/passenger-push-worker.test.cjs
     - name: Test OTP, administration, promos and bonuses
       run: pnpm --filter @dos/api exec jest --runInBand test/integration/error-messages.integration.spec.ts test/integration/runtime-envelope.integration.spec.ts
+        test/integration/account-deletion.integration.spec.ts test/unit/users.service.spec.ts src/modules/auth/auth.spec.ts
         test/integration/reverse-geocoding.integration.spec.ts
         test/integration/driver-navigation.integration.spec.ts
         test/integration/driver-offer-wait-migration.integration.spec.ts

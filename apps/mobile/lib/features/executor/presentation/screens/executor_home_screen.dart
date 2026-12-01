@@ -1,5 +1,6 @@
 import '../widgets/driver_profile_statistics.dart';
 import '../widgets/driver_topup_button.dart';
+import '../widgets/driver_delete_account_button.dart';
 import '../../../../shared/widgets/current_city_badge.dart';
 import '../../../ride_marketplace/presentation/ride_city_picker.dart';
 import '../../../ride_marketplace/presentation/ride_feed_screen.dart';
@@ -263,6 +264,7 @@ class _DriverOnboardingScreenState extends State<DriverOnboardingScreen> {
     final state = context.watch<ExecutorStatusCubit>().state;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.driverOnboardingTitle)),
+      bottomNavigationBar: const SafeArea(child: DriverDeleteAccountButton()),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
@@ -499,6 +501,7 @@ class DriverVerificationPendingScreen extends StatelessWidget {
     final state = context.watch<ExecutorStatusCubit>().state;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.driverVerificationPendingTitle)),
+      bottomNavigationBar: const SafeArea(child: DriverDeleteAccountButton()),
       body: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Card(
@@ -1272,6 +1275,11 @@ class _DriverProfileTab extends StatelessWidget {
                 subtitle: l10n.driverProfileSettingsSubtitle,
                 onTap: () => _showSettingsSheet(context),
               ),
+              const Divider(),
+              const SizedBox(
+                width: double.infinity,
+                child: DriverDeleteAccountButton(),
+              ),
             ],
           ),
         ),
@@ -1314,6 +1322,7 @@ class _DriverProfileTab extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       showDragHandle: true,
       backgroundColor: AppColors.darkSurface,
       builder: (sheetContext) => BlocProvider.value(
@@ -1431,27 +1440,6 @@ class _DriverProfileTab extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: TextButton.icon(
-                onPressed: () async {
-                  final confirmed = await _confirmDeleteAccount(context);
-                  if (!context.mounted || confirmed != true) {
-                    return;
-                  }
-                  Navigator.of(sheetContext).pop();
-                  context.read<IncomingOrderCubit>().stopListening();
-                  context.read<ExecutorStatusCubit>().resetLocalSession();
-                  await context.read<AuthCubit>().deleteAccount();
-                  if (context.mounted) {
-                    context.go(PhoneInputScreen.routePath);
-                  }
-                },
-                icon: const Icon(Icons.delete_forever_rounded),
-                label: Text(l10n.accountDeleteTitle),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            SizedBox(
-              width: double.infinity,
-              child: TextButton.icon(
                 onPressed: () {
                   Navigator.of(sheetContext).pop();
                   context.read<IncomingOrderCubit>().stopListening();
@@ -1465,28 +1453,6 @@ class _DriverProfileTab extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Future<bool?> _confirmDeleteAccount(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.accountDeleteConfirmTitle),
-        content: Text(l10n.accountDeleteConfirmBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.commonCancel),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.accountDeleteAction),
-          ),
-        ],
       ),
     );
   }
@@ -2277,74 +2243,74 @@ class _DriverProfileDetailsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          0,
-          AppSpacing.md,
-          AppSpacing.md,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: AppColors.primary,
-                  child: Icon(icon, color: AppColors.text),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: AppColors.darkText,
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.md,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: AppColors.primary,
+                    child: Icon(icon, color: AppColors.text),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(color: AppColors.darkText),
                         ),
-                      ),
-                      Text(
-                        subtitle,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppColors.darkMuted,
+                        Text(
+                          subtitle,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: AppColors.darkMuted),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              for (final row in rows)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    row.$1,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.darkMuted,
+                    ),
+                  ),
+                  subtitle: Text(
+                    row.$2,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: AppColors.darkText,
+                    ),
                   ),
                 ),
+              if (actions.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.sm),
+                ...actions,
               ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            for (final row in rows)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  row.$1,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: AppColors.darkMuted),
-                ),
-                subtitle: Text(
-                  row.$2,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleMedium?.copyWith(color: AppColors.darkText),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(l10n.commonClose),
                 ),
               ),
-            if (actions.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.sm),
-              ...actions,
             ],
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(l10n.commonClose),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
