@@ -42,7 +42,6 @@ class _DosAppState extends State<DosApp> {
         .unauthorizedStream
         .listen((_) {
           _authCubit.sessionExpired();
-          _router.go(PhoneInputScreen.routePath);
         });
   }
 
