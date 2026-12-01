@@ -233,6 +233,13 @@ jobs:
         command = shlex.join(["bash", f"{incoming}/deploy/vps/scripts/ci-promote-release.sh", incoming, path, sha, "--runtime-config-stdin"])
         subprocess.run(["ssh", "-p", os.environ.get("VPS_PORT") or "22", f'{os.environ["VPS_USER"]}@{os.environ["VPS_HOST"]}', command], input=json.dumps(settings), text=True, check=True)
         PY
+    - name: Verify public HTTPS API after promotion
+      env:
+        VPS_HOST: "${{ secrets.VPS_HOST }}"
+      run: |
+        curl --fail --silent --show-error --max-time 20 \
+          --retry 6 --retry-delay 5 --retry-all-errors \
+          "https://${VPS_HOST}/api/v1/health"
   native-node:
     runs-on: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main'
       || github.ref == 'refs/heads/codex/full-ci-pilot') && fromJSON('["milanium-mac-arm64",
