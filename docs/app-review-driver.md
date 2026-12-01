@@ -1,10 +1,14 @@
 # DOS Driver: App Review login check
 
-## December 1, 2026: version 1.1.4 (37), account deletion
+## December 1, 2026: version 1.1.4 (38), account deletion
 
 Apple rejected 1.1.3 (36) on November 28 under 5.1.1(v): account deletion
 was not discoverable. The old settings sheet was not scrollable and its deletion
 action could be below the screen. It also navigated to sign-in on API failure.
+
+Build 37 was uploaded but not submitted: production simulator verification showed
+the global AuthIdle listener dismissed the success dialog. Build 38 defers that
+navigation until the user closes the confirmed-deletion dialog.
 
 The driver profile now has a direct **Удалить аккаунт** action, also available
 on onboarding and pending verification screens. Confirmation stays visible during

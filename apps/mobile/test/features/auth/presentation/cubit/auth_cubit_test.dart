@@ -136,4 +136,34 @@ void main() {
     act: (cubit) => cubit.verifyOtp(phoneNumber: '+77010000000', code: '0000'),
     expect: () => const [AuthLoading(), AuthError('Invalid OTP')],
   );
+
+  blocTest<AuthCubit, AuthState>(
+    'keeps deletion success visible until confirmation instead of triggering global sign-out navigation',
+    setUp: () {
+      when(
+        () => authRepository.deleteAccount(),
+      ).thenAnswer((_) async => const Right(unit));
+    },
+    build: buildCubit,
+    act: (cubit) async {
+      expect(await cubit.deleteAccount(waitForConfirmation: true), isTrue);
+      expect(cubit.state, const AuthAccountDeleted());
+      cubit.sessionExpired();
+    },
+    expect: () => const [AuthLoading(), AuthAccountDeleted(), AuthIdle()],
+  );
+
+  blocTest<AuthCubit, AuthState>(
+    'failed deletion never emits a signed-out or deleted state',
+    setUp: () {
+      when(
+        () => authRepository.deleteAccount(),
+      ).thenAnswer((_) async => const Left(failure));
+    },
+    build: buildCubit,
+    act: (cubit) async {
+      expect(await cubit.deleteAccount(waitForConfirmation: true), isFalse);
+    },
+    expect: () => const [AuthLoading(), AuthError('Invalid OTP')],
+  );
 }
