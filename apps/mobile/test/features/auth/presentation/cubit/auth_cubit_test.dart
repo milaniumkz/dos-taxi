@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dos_mobile/core/errors/failure.dart';
@@ -137,20 +139,28 @@ void main() {
     expect: () => const [AuthLoading(), AuthError('Invalid OTP')],
   );
 
+  late Completer<Either<Failure, Unit>> deletion;
   blocTest<AuthCubit, AuthState>(
     'keeps deletion success visible until confirmation instead of triggering global sign-out navigation',
     setUp: () {
+      deletion = Completer<Either<Failure, Unit>>();
       when(
         () => authRepository.deleteAccount(),
-      ).thenAnswer((_) async => const Right(unit));
+      ).thenAnswer((_) => deletion.future);
     },
     build: buildCubit,
     act: (cubit) async {
-      expect(await cubit.deleteAccount(waitForConfirmation: true), isTrue);
+      final operation = cubit.deleteAccount(waitForConfirmation: true);
+      cubit.sessionExpired();
+      expect(cubit.state, const AuthDeletingAccount());
+      deletion.complete(const Right(unit));
+      expect(await operation, isTrue);
       expect(cubit.state, const AuthAccountDeleted());
       cubit.sessionExpired();
+      expect(cubit.state, const AuthAccountDeleted());
+      cubit.confirmAccountDeletion();
     },
-    expect: () => const [AuthLoading(), AuthAccountDeleted(), AuthIdle()],
+    expect: () => const [AuthDeletingAccount(), AuthAccountDeleted(), AuthIdle()],
   );
 
   blocTest<AuthCubit, AuthState>(
@@ -164,6 +174,6 @@ void main() {
     act: (cubit) async {
       expect(await cubit.deleteAccount(waitForConfirmation: true), isFalse);
     },
-    expect: () => const [AuthLoading(), AuthError('Invalid OTP')],
+    expect: () => const [AuthDeletingAccount(), AuthError('Invalid OTP')],
   );
 }

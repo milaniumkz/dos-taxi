@@ -29,7 +29,7 @@ class DriverDeleteAccountButton extends StatelessWidget {
             if (!context.mounted) return;
             context.read<IncomingOrderCubit>().stopListening();
             context.read<ExecutorStatusCubit>().resetLocalSession();
-            context.read<AuthCubit>().sessionExpired();
+            context.read<AuthCubit>().confirmAccountDeletion();
             context.go(PhoneInputScreen.routePath);
           },
         ),

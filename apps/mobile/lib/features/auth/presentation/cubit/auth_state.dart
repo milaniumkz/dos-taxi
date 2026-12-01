@@ -20,6 +20,10 @@ final class AuthAccountDeleted extends AuthState {
   const AuthAccountDeleted();
 }
 
+final class AuthDeletingAccount extends AuthState {
+  const AuthDeletingAccount();
+}
+
 final class AuthOtpSent extends AuthState {
   const AuthOtpSent(this.phoneNumber, {this.devCode});
 

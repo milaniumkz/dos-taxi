@@ -62,7 +62,7 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<bool> deleteAccount({bool waitForConfirmation = false}) async {
-    emit(const AuthLoading());
+    emit(waitForConfirmation ? const AuthDeletingAccount() : const AuthLoading());
     final result = await _authRepository.deleteAccount();
     result.fold(
       _emitFailure,
@@ -74,7 +74,14 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   void sessionExpired() {
+    // In-flight profile/statistics requests can receive 401 after deletion.
+    // They must not dismiss the deletion receipt before the user reads it.
+    if (state is AuthAccountDeleted || state is AuthDeletingAccount) return;
     emit(const AuthIdle());
+  }
+
+  void confirmAccountDeletion() {
+    if (state is AuthAccountDeleted) emit(const AuthIdle());
   }
 
   void _emitFailure(Failure failure) {
