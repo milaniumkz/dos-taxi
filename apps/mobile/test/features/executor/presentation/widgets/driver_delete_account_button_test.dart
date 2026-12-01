@@ -39,14 +39,16 @@ void main() {
     await open(tester);
     await tester.tap(find.text('Отмена'));
     await tester.pumpAndSettle();
-    verifyNever(() => auth.deleteAccount());
+    verifyNever(() => auth.deleteAccount(waitForConfirmation: true));
   });
 
   testWidgets('failure stays in confirmation and allows a successful retry', (
     tester,
   ) async {
     var attempt = 0;
-    when(() => auth.deleteAccount()).thenAnswer((_) async => ++attempt > 1);
+    when(
+      () => auth.deleteAccount(waitForConfirmation: true),
+    ).thenAnswer((_) async => ++attempt > 1);
     await open(tester);
     await tester.tap(find.widgetWithText(FilledButton, 'Удалить аккаунт'));
     await tester.pumpAndSettle();
@@ -56,14 +58,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Аккаунт удалён'), findsOneWidget);
     expect(find.text('Закрыть'), findsOneWidget);
-    verify(() => auth.deleteAccount()).called(2);
+    verify(() => auth.deleteAccount(waitForConfirmation: true)).called(2);
   });
 
   testWidgets('blocks duplicate requests while deletion is pending', (
     tester,
   ) async {
     final pending = Completer<bool>();
-    when(() => auth.deleteAccount()).thenAnswer((_) => pending.future);
+    when(
+      () => auth.deleteAccount(waitForConfirmation: true),
+    ).thenAnswer((_) => pending.future);
     await open(tester);
     await tester.tap(find.widgetWithText(FilledButton, 'Удалить аккаунт'));
     await tester.pump();
@@ -79,6 +83,6 @@ void main() {
     );
     pending.complete(true);
     await tester.pumpAndSettle();
-    verify(() => auth.deleteAccount()).called(1);
+    verify(() => auth.deleteAccount(waitForConfirmation: true)).called(1);
   });
 }

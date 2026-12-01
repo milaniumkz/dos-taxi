@@ -29,6 +29,7 @@ class DriverDeleteAccountButton extends StatelessWidget {
             if (!context.mounted) return;
             context.read<IncomingOrderCubit>().stopListening();
             context.read<ExecutorStatusCubit>().resetLocalSession();
+            context.read<AuthCubit>().sessionExpired();
             context.go(PhoneInputScreen.routePath);
           },
         ),
@@ -60,7 +61,9 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
       _busy = true;
       _failed = false;
     });
-    final deleted = await widget.authCubit.deleteAccount();
+    final deleted = await widget.authCubit.deleteAccount(
+      waitForConfirmation: true,
+    );
     if (!mounted) return;
     setState(() {
       _busy = false;

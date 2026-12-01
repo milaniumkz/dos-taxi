@@ -74,7 +74,7 @@ runtime_nginx_excludes=()
 if [[ -f "$target_dir/deploy/vps/nginx/certbot/ip-https/enabled" ]]; then
   runtime_nginx_excludes+=(--exclude='deploy/vps/nginx/templates/default.conf.template')
 fi
-rsync -a --delete "${runtime_nginx_excludes[@]}" \
+rsync -a --delete ${runtime_nginx_excludes[@]+"${runtime_nginx_excludes[@]}"} \
   --exclude='_web/' \
   --exclude='_incoming/' \
   --exclude='.git/' \
@@ -125,6 +125,11 @@ if [[ "${run_db_migrations:-true}" == "true" ]]; then
   fi
 fi
 docker compose --env-file .env -f docker-compose.yml up -d api admin nginx
+
+# Existing nginx containers retain the old API/admin addresses after recreation.
+# Validate and reload so upstream names resolve to the new containers.
+docker compose --env-file .env -f docker-compose.yml exec -T nginx nginx -t
+docker compose --env-file .env -f docker-compose.yml exec -T nginx nginx -s reload
 
 docker compose --env-file .env -f docker-compose.yml exec -T api node -e "
 fetch('http://127.0.0.1:3000/api/v1/health')

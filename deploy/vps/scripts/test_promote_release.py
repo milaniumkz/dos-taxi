@@ -26,7 +26,11 @@ class PromotionTests(unittest.TestCase):
             binaries = root / "bin"
             binaries.mkdir()
             # Docker exec consumes stdin even when the command does not need it.
-            (binaries / "docker").write_text("#!/bin/sh\ncat >/dev/null\n")
+            (binaries / "docker").write_text(
+                '#!/bin/sh\nprintf "%s\\n" "$*" >> "$DOCKER_CALLS"\n'
+                'case "$*" in *"nginx -s reload"*) [ "${FAIL_RELOAD:-0}" = 0 ] || exit 9;; esac\n'
+                'cat >/dev/null\n'
+            )
             (binaries / "rsync").write_text(
                 "#!/usr/bin/env python3\nimport sys, shutil\n"
                 "shutil.copytree(sys.argv[-2], sys.argv[-1], dirs_exist_ok=True)\n"
@@ -45,10 +49,11 @@ class PromotionTests(unittest.TestCase):
             for binary in binaries.iterdir():
                 binary.chmod(0o755)
             credentials = {"SMSC_LOGIN": "test account", "SMSC_PASSWORD": "test$password!"}
+            environment = {**os.environ, "PATH": str(binaries) + os.pathsep + os.environ["PATH"], "DOCKER_CALLS": str(root / "docker-calls")}
             result = subprocess.run(
                 ["bash", str(scripts / "ci-promote-release.sh"), str(incoming), str(target), "test-sha", "--runtime-config-stdin"],
                 input=json.dumps(credentials), text=True, capture_output=True,
-                env={**os.environ, "PATH": str(binaries) + os.pathsep + os.environ["PATH"]},
+                env=environment,
                 timeout=20,
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -59,6 +64,16 @@ class PromotionTests(unittest.TestCase):
             self.assertIn("DATABASE_URL=unchanged", content)
             self.assertNotIn(credentials["SMSC_PASSWORD"], result.stdout + result.stderr)
             self.assertIn("commit=test-sha", (runtime / "DEPLOYED_VERSION").read_text())
+            calls = (root / "docker-calls").read_text()
+            self.assertLess(calls.index("up -d api admin nginx"), calls.index("nginx -s reload"))
+            # A stale/broken proxy must fail promotion, even if the API itself is healthy.
+            failed = subprocess.run(
+                ["bash", str(scripts / "ci-promote-release.sh"), str(incoming), str(target), "must-not-be-promoted"],
+                text=True, capture_output=True,
+                env={**environment, "FAIL_RELOAD": "1"}, timeout=20,
+            )
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertNotIn("must-not-be-promoted", (runtime / "DEPLOYED_VERSION").read_text())
 
 
 if __name__ == "__main__":

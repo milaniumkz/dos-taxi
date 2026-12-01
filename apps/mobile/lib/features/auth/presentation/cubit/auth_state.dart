@@ -15,6 +15,11 @@ final class AuthLoading extends AuthState {
   const AuthLoading();
 }
 
+/// Credentials are erased; keep the success dialog until the user closes it.
+final class AuthAccountDeleted extends AuthState {
+  const AuthAccountDeleted();
+}
+
 final class AuthOtpSent extends AuthState {
   const AuthOtpSent(this.phoneNumber, {this.devCode});
 
