@@ -2,6 +2,8 @@ import { INestApplication, ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import { Test } from "@nestjs/testing";
+import { getRepositoryToken } from "@nestjs/typeorm";
+import { UserEntity } from "../users/entities/user.entity";
 import request from "supertest";
 import { JwtStrategy } from "../auth/strategies/jwt.strategy";
 import { NotificationDevicesController } from "./notification-devices.controller";
@@ -16,6 +18,10 @@ describe("Notification device registration HTTP boundary", () => {
       controllers: [NotificationDevicesController],
       providers: [
         JwtStrategy,
+        {
+          provide: getRepositoryToken(UserEntity),
+          useValue: { findOne: async () => ({ isBlocked: false }) },
+        },
         {
           provide: ConfigService,
           useValue: new ConfigService({
