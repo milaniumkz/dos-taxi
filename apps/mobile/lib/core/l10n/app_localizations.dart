@@ -2231,8 +2231,20 @@ abstract class AppLocalizations {
   /// No description provided for @accountDeleteSubtitle.
   ///
   /// In ru, this message translates to:
-  /// **'Аккаунт будет заблокирован, персональные данные будут обезличены, активные сессии завершены.'**
+  /// **'Удаление аккаунта и персональных данных без обращения в поддержку.'**
   String get accountDeleteSubtitle;
+
+  /// No description provided for @accountDeletedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт удалён'**
+  String get accountDeletedTitle;
+
+  /// No description provided for @accountDeletedBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удаление аккаунта завершено. Сессия завершена. Вы можете закрыть это окно.'**
+  String get accountDeletedBody;
 
   /// No description provided for @accountDeleteConfirmTitle.
   ///

@@ -1139,7 +1139,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get accountDeleteSubtitle =>
-      'Аккаунт будет заблокирован, персональные данные будут обезличены, активные сессии завершены.';
+      'Удаление аккаунта и персональных данных без обращения в поддержку.';
+
+  @override
+  String get accountDeletedTitle => 'Аккаунт удалён';
+
+  @override
+  String get accountDeletedBody =>
+      'Удаление аккаунта завершено. Сессия завершена. Вы можете закрыть это окно.';
 
   @override
   String get accountDeleteConfirmTitle => 'Удалить аккаунт?';

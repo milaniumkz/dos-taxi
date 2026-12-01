@@ -9,6 +9,8 @@ import { GeoService } from "../../src/modules/geo/geo.service";
 import { JwtStrategy } from "../../src/modules/auth/strategies/jwt.strategy";
 import { JwtAuthGuard } from "../../src/modules/auth/guards/jwt-auth.guard";
 import { RolesGuard } from "../../src/modules/auth/guards/roles.guard";
+import { getRepositoryToken } from "@nestjs/typeorm";
+import { UserEntity } from "../../src/modules/users/entities/user.entity";
 describe("driver navigation HTTP contract", () => {
   let app: INestApplication;
   const service = {
@@ -36,6 +38,10 @@ describe("driver navigation HTTP contract", () => {
       controllers: [GeoController],
       providers: [
         JwtStrategy,
+        {
+          provide: getRepositoryToken(UserEntity),
+          useValue: { findOne: async () => ({ isBlocked: false }) },
+        },
         JwtAuthGuard,
         RolesGuard,
         {

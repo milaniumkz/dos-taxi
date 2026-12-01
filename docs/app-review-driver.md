@@ -1,5 +1,31 @@
 # DOS Driver: App Review login check
 
+## December 1, 2026: version 1.1.4 (37), account deletion
+
+Apple rejected 1.1.3 (36) on November 28 under 5.1.1(v): account deletion
+was not discoverable. The old settings sheet was not scrollable and its deletion
+action could be below the screen. It also navigated to sign-in on API failure.
+
+The driver profile now has a direct **Удалить аккаунт** action, also available
+on onboarding and pending verification screens. Confirmation stays visible during
+the request, prevents duplicate requests, displays failures with retry, and shows
+**Аккаунт удалён** only after the API succeeds. Settings details are scrollable.
+
+Server deletion anonymizes all profile name fields, phone and vehicle identity,
+removes uploaded driver documents, device tokens, saved cards, driver locations
+and authored trip chat messages, and revokes refresh tokens. The old account's
+access tokens are rejected. A new account can use the original phone number.
+Accounting/order records remain associated with an anonymized account identifier.
+
+Review steps: sign in using the existing review account, open **Профиль**, scroll
+to **Удалить аккаунт**, confirm, wait for **Аккаунт удалён**, then close to return
+to sign-in. No support call, email, website or verification approval is needed.
+The review phone can be used again to create a fresh account after deletion.
+
+Apple requested a physical-device recording of the complete flow. The owner
+explicitly requested resubmission with text instructions and no recording.
+Do not claim a physical-device recording or physical-device test was supplied.
+
 ## November 20, 2026: version 1.1.3 (36)
 
 Apple rejected 1.1.2 (35) under 2.1(a). Its iPad Air 11-inch (M3)

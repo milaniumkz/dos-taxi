@@ -1144,7 +1144,14 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get accountDeleteSubtitle =>
-      'Аккаунт бұғатталады, жеке деректер иесіздендіріледі, белсенді сессиялар аяқталады.';
+      'Қолдау қызметіне хабарласпай аккаунт пен жеке деректерді жою.';
+
+  @override
+  String get accountDeletedTitle => 'Аккаунт жойылды';
+
+  @override
+  String get accountDeletedBody =>
+      'Аккаунтты жою аяқталды. Сеанс аяқталды. Бұл терезені жабуға болады.';
 
   @override
   String get accountDeleteConfirmTitle => 'Аккаунтты жою керек пе?';

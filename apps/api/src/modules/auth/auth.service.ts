@@ -66,18 +66,27 @@ export class AuthService {
     }
 
     const limits = [
-      { key: `auth:otp:phone:${phone}`, max: this.getNumberConfig("OTP_MAX_ATTEMPTS", 3) },
-      { key: `auth:otp:ip:${ipAddress}`, max: this.getNumberConfig("OTP_IP_MAX_ATTEMPTS", 100) },
+      {
+        key: `auth:otp:phone:${phone}`,
+        max: this.getNumberConfig("OTP_MAX_ATTEMPTS", 3),
+      },
+      {
+        key: `auth:otp:ip:${ipAddress}`,
+        max: this.getNumberConfig("OTP_IP_MAX_ATTEMPTS", 100),
+      },
     ];
     for (const limit of limits) {
       const attempts = await this.redisStoreService.increment(limit.key, 3600);
       if (attempts > limit.max) {
         const retryAfterSeconds = await this.redisStoreService.ttl(limit.key);
-        throw new HttpException({
-          code: "OTP_RATE_LIMITED",
-          message: "Too many OTP requests",
-          details: { retryAfterSeconds },
-        }, HttpStatus.TOO_MANY_REQUESTS);
+        throw new HttpException(
+          {
+            code: "OTP_RATE_LIMITED",
+            message: "Too many OTP requests",
+            details: { retryAfterSeconds },
+          },
+          HttpStatus.TOO_MANY_REQUESTS,
+        );
       }
     }
 
@@ -236,6 +245,12 @@ export class AuthService {
     user: UserEntity,
     role: UserRole,
   ): Promise<AuthResponseDto> {
+    if (user.isBlocked) {
+      throw new UnauthorizedException({
+        code: "AUTH_ACCOUNT_UNAVAILABLE",
+        message: "Account is unavailable",
+      });
+    }
     const payload: JwtPayload = {
       sub: user.id,
       phone: user.phone,
@@ -336,9 +351,7 @@ export class AuthService {
       .map((phone) => phone.trim())
       .filter(Boolean);
 
-    return configured?.length
-      ? configured
-      : ["+77000000001", "+77000000002"];
+    return configured?.length ? configured : ["+77000000001", "+77000000002"];
   }
 
   private getReviewerDisplayName(phone: string): string | null {
