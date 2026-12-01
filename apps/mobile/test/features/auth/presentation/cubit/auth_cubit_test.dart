@@ -160,7 +160,11 @@ void main() {
       expect(cubit.state, const AuthAccountDeleted());
       cubit.confirmAccountDeletion();
     },
-    expect: () => const [AuthDeletingAccount(), AuthAccountDeleted(), AuthIdle()],
+    expect: () => const [
+      AuthDeletingAccount(),
+      AuthAccountDeleted(),
+      AuthIdle(),
+    ],
   );
 
   blocTest<AuthCubit, AuthState>(

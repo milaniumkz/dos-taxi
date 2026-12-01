@@ -62,7 +62,9 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<bool> deleteAccount({bool waitForConfirmation = false}) async {
-    emit(waitForConfirmation ? const AuthDeletingAccount() : const AuthLoading());
+    emit(
+      waitForConfirmation ? const AuthDeletingAccount() : const AuthLoading(),
+    );
     final result = await _authRepository.deleteAccount();
     result.fold(
       _emitFailure,
